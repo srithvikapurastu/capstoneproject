@@ -1,0 +1,14 @@
+C:\Users\srith\OneDrive\Desktop\adk-workspace\life-planner\.venv\Lib\site-packages\requests\__init__.py:92: RequestsDependencyWarning: Unable to find acceptable character detection dependency (chardet or charset_normalizer).
+  warnings.warn(
+WARNING: The --reload flag is not supported on Windows because it forces Uvicorn to use SelectorEventLoop, which does not support subprocesses (needed for executing tools). Forcing --no-reload.
+2026-07-04 14:00:41,575 - INFO - service_factory.py:266 - Using in-memory memory service
+2026-07-04 14:00:41,576 - INFO - local_storage.py:88 - Using per-agent session storage rooted at C:\Users\srith\OneDrive\Desktop\adk-workspace\life-planner
+2026-07-04 14:00:41,578 - INFO - local_storage.py:120 - Using per-agent artifact storage rooted at C:\Users\srith\OneDrive\Desktop\adk-workspace\life-planner
+C:\Users\srith\OneDrive\Desktop\adk-workspace\life-planner\.venv\Lib\site-packages\google\adk\cli\fast_api.py:553: UserWarning: [EXPERIMENTAL] InMemoryCredentialService: This feature is experimental and may change or be removed in future versions without notice. It may introduce breaking changes at any time.
+  credential_service = InMemoryCredentialService()
+C:\Users\srith\OneDrive\Desktop\adk-workspace\life-planner\.venv\Lib\site-packages\google\adk\auth\credential_service\in_memory_credential_service.py:33: UserWarning: [EXPERIMENTAL] BaseCredentialService: This feature is experimental and may change or be removed in future versions without notice. It may introduce breaking changes at any time.
+  super().__init__()
+INFO:     Started server process [124764]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18081 (Press CTRL+C to quit)

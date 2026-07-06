@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Life Planner — Smart Daily Organizer</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for High Fidelity Progress Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+    <!-- Notification Toast System -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- App Shell (Navigation & Content) -->
+    <div id="app-shell" class="app-shell hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-calendar-check logo-icon"></i>
+                <span class="logo-text">Life<span class="highlight">Planner</span></span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" onclick="switchTab('dashboard')">
+                    <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
+                </a>
+                <a href="#planner" class="nav-item" onclick="switchTab('planner')">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Planner</span>
+                </a>
+                <a href="#today" class="nav-item" onclick="switchTab('today')">
+                    <i class="fa-solid fa-clock-rotate-left"></i><span>Today's Plan</span>
+                </a>
+                <a href="#progress" class="nav-item" onclick="switchTab('progress')">
+                    <i class="fa-solid fa-chart-line"></i><span>Progress</span>
+                </a>
+                <a href="#profile" class="nav-item" onclick="switchTab('profile')">
+                    <i class="fa-solid fa-user-gear"></i><span>Profile</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <i class="fa-solid fa-circle-user avatar"></i>
+                    <span id="user-display-name" class="username">Alex</span>
+                </div>
+                <button onclick="handleLogout()" class="btn-logout" title="Log Out">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1 id="view-title">Dashboard</h1>
+                </div>
+                <div class="topbar-right">
+                    <span class="date-badge"><i class="fa-regular fa-calendar"></i> <span id="current-date-str">July 2, 2026</span></span>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="tab-view active">
+                <div class="dashboard-grid">
+                    <!-- Stat Card 1 -->
+                    <div class="stat-card">
+                        <div class="stat-icon purple"><i class="fa-solid fa-list-check"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Tasks Finished</span>
+                            <h2 id="dash-tasks-completion">0/0</h2>
+                        </div>
+                    </div>
+                    <!-- Stat Card 2 -->
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Completion Rate</span>
+                            <h2 id="dash-completion-percentage">0%</h2>
+                        </div>
+                    </div>
+                    <!-- Stat Card 3 -->
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fa-solid fa-dumbbell"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Active Goal</span>
+                            <h2 id="dash-fitness-goal">Muscle Gain</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid Layout -->
+                <div class="layout-split">
+                    <!-- Today's Schedule Overview -->
+                    <div class="card glass">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-calendar-day"></i> Today's Schedule Snapshot</h3>
+                            <button onclick="switchTab('today')" class="btn-text">View Full <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                        <div class="card-body">
+                            <div id="dash-schedule-list" class="timeline-compact">
+                                <div class="empty-state">
+                                    <i class="fa-solid fa-calendar-xmark"></i>
+                                    <p>No plan active for today yet.</p>
+                                    <button class="btn-primary" onclick="switchTab('planner')">Create Plan</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Wellness Snapshot -->
+                    <div class="card glass">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-heart-pulse"></i> Wellness & Habits</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="dash-wellness-details" class="wellness-snapshot">
+                                <div class="empty-state">
+                                    <i class="fa-solid fa-utensils"></i>
+                                    <p>Plan meals & exercises with AI.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Planner View -->
+            <section id="view-planner" class="tab-view">
+                <div class="layout-split planner-layout">
+                    <!-- Left Config Panel -->
+                    <div class="card glass planner-config">
+                        <h3>Create Your Daily Schedule</h3>
+                        <p class="subtitle">Tell the AI what you want to achieve today. The agent will check your profile preferences, query calendar events, build meal & workout recommendations, and format it securely.</p>
+                        
+                        <form id="form-plan-generation" class="form-group">
+                            <label for="planner-date">Target Date</label>
+                            <input type="date" id="planner-date" class="form-control" required>
+
+                            <label for="planner-prompt">What's your plan or focus today?</label>
+                            <textarea id="planner-prompt" class="form-control" rows="5" placeholder="e.g. I have a client sync at 10am and lunch with team at 1pm. I want to fit in a 30-min run and maintain a vegetarian keto diet today. Keep me organized." required></textarea>
+
+                            <button type="submit" id="btn-generate-plan" class="btn-primary full-width">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Plan
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right Execution Log Panel -->
+                    <div class="card glass planner-console">
+                        <div class="card-header">
+                            <h3>Execution Agent Console</h3>
+                            <div id="planner-status" class="status-badge idle">Ready</div>
+                        </div>
+                        <div class="card-body console-body">
+                            <!-- Stream Logs & Alerts -->
+                            <div id="console-stream" class="console-stream">
+                                <div class="console-welcome">
+                                    <i class="fa-solid fa-terminal"></i>
+                                    <p>Submit the planner form to watch the Multi-Agent ADK workflow coordinate tools and execute security checks in real-time.</p>
+                                </div>
+                            </div>
+
+                            <!-- Human In The Loop approval overlay -->
+                            <div id="approval-overlay" class="approval-overlay hidden">
+                                <div class="approval-box">
+                                    <div class="approval-header">
+                                        <i class="fa-solid fa-circle-exclamation blink"></i>
+                                        <h4>Human Approval Required</h4>
+                                    </div>
+                                    <p id="approval-message">A plan contains major changes. Please review and confirm below.</p>
+                                    
+                                    <div class="approval-actions">
+                                        <button onclick="submitApproval('approve')" class="btn-success"><i class="fa-solid fa-check"></i> Approve Plan</button>
+                                        <button onclick="showAdjustmentForm()" class="btn-warning"><i class="fa-solid fa-pen-to-square"></i> Request Changes</button>
+                                    </div>
+
+                                    <div id="adjustment-input-box" class="adjustment-box hidden">
+                                        <textarea id="adjustment-text" class="form-control" rows="3" placeholder="Describe the changes you want (e.g. Move run to 5 PM instead, reduce calories)"></textarea>
+                                        <div class="adjustment-actions">
+                                            <button onclick="submitApproval('adjust')" class="btn-primary">Submit Change Request</button>
+                                            <button onclick="hideAdjustmentForm()" class="btn-text">Cancel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Today's Plan View -->
+            <section id="view-today" class="tab-view">
+                <div class="timeline-header">
+                    <div class="day-selector">
+                        <button onclick="shiftDate(-1)" class="btn-icon"><i class="fa-solid fa-chevron-left"></i></button>
+                        <h3 id="active-plan-date">Select Date</h3>
+                        <button onclick="shiftDate(1)" class="btn-icon"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <div id="active-plan-actions" class="plan-actions hidden">
+                        <!-- Actions like Save will go here -->
+                    </div>
+                </div>
+
+                <div id="plan-display-container" class="plan-display-container">
+                    <div class="empty-state">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <p>No active plan found for this date.</p>
+                        <button onclick="switchTab('planner')" class="btn-primary">Generate Daily Plan</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Progress & Analytics View -->
+            <section id="view-progress" class="tab-view">
+                <!-- Grid Split: Charts & Mood Logging -->
+                <div class="layout-split">
+                    <!-- Left: Mood Logging & Analytics -->
+                    <div class="card glass">
+                        <h3>How are you feeling today?</h3>
+                        <p class="subtitle">Log your daily wellness mood rating to keep track of mental health patterns alongside productivity metrics.</p>
+                        
+                        <form id="form-mood-log" class="mood-form">
+                            <div class="mood-scale">
+                                <button type="button" class="mood-btn" data-score="1" onclick="selectMood(1)">1</button>
+                                <button type="button" class="mood-btn" data-score="2" onclick="selectMood(2)">2</button>
+                                <button type="button" class="mood-btn" data-score="3" onclick="selectMood(3)">3</button>
+                                <button type="button" class="mood-btn" data-score="4" onclick="selectMood(4)">4</button>
+                                <button type="button" class="mood-btn" data-score="5" onclick="selectMood(5)">5</button>
+                                <button type="button" class="mood-btn" data-score="6" onclick="selectMood(6)">6</button>
+                                <button type="button" class="mood-btn" data-score="7" onclick="selectMood(7)">7</button>
+                                <button type="button" class="mood-btn" data-score="8" onclick="selectMood(8)">8</button>
+                                <button type="button" class="mood-btn" data-score="9" onclick="selectMood(9)">9</button>
+                                <button type="button" class="mood-btn" data-score="10" onclick="selectMood(10)">10</button>
+                            </div>
+                            
+                            <textarea id="mood-note" class="form-control" rows="2" placeholder="Any optional journals or notes on how you feel today?"></textarea>
+                            <button type="submit" class="btn-primary full-width">Log Daily Mood</button>
+                        </form>
+                    </div>
+
+                    <!-- Right: Daily stats summary -->
+                    <div class="card glass">
+                        <h3>Progress Analytics Overview</h3>
+                        <p class="subtitle">Completed tasks vs daily goals. Maintain streaks to form long term routines.</p>
+                        <div class="stats-summary-row">
+                            <div class="summary-stat-box">
+                                <span class="lbl">Habit Streak</span>
+                                <span id="analytics-streak" class="val">7 days</span>
+                            </div>
+                            <div class="summary-stat-box">
+                                <span class="lbl">Average Productivity</span>
+                                <span id="analytics-avg" class="val">84%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Big Charts Grid -->
+                <div class="layout-split chart-layout">
+                    <div class="card glass">
+                        <h3>Daily Task Completion Progress</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-daily-progress"></canvas>
+                        </div>
+                    </div>
+                    <div class="card glass">
+                        <h3>Mood Trends Over Time</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-mood"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile View -->
+            <section id="view-profile" class="tab-view">
+                <div class="card glass profile-card">
+                    <h3>User Profile & Planner Preferences</h3>
+                    <p class="subtitle">The AI planner sub-agents query these details to tailor custom meal recipes, wake routines, and workout splits for you.</p>
+                    
+                    <form id="form-profile" class="profile-form">
+                        <div class="form-row">
+                            <div class="form-col">
+                                <label for="profile-name">Full Name</label>
+                                <input type="text" id="profile-name" class="form-control" required>
+                            </div>
+                            <div class="form-col">
+                                <label for="profile-workout">Workout Style Preference</label>
+                                <select id="profile-workout" class="form-control">
+                                    <option value="strength_training">Strength Training (Powerlifting / Bodybuilding)</option>
+                                    <option value="hiit">HIIT & Athletic Cardio</option>
+                                    <option value="calisthenics">Bodyweight Calisthenics</option>
+                                    <option value="yoga">Yoga & Mobility Flow</option>
+                                    <option value="running">Distance Running / Marathon Prep</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-col">
+                                <label for="profile-fitness">Primary Fitness Goal</label>
+                                <select id="profile-fitness" class="form-control">
+                                    <option value="muscle_gain">Build Muscle & Strength</option>
+                                    <option value="weight_loss">Fat Loss & Conditioning</option>
+                                    <option value="maintenance">Cardiovascular Endurance</option>
+                                    <option value="flexibility">Flexibility & Recovery</option>
+                                </select>
+                            </div>
+                            <div class="form-col">
+                                <label for="profile-diet">Dietary Preferences / Restrictions</label>
+                                <select id="profile-diet" class="form-control">
+                                    <option value="balanced">Balanced / No Restriction</option>
+                                    <option value="vegetarian">Vegetarian</option>
+                                    <option value="vegan">Vegan</option>
+                                    <option value="keto">Ketogenic (Keto)</option>
+                                    <option value="high_protein">High Protein / Clean Bulk</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-col">
+                                <label for="profile-wake">Wake Up Time</label>
+                                <input type="time" id="profile-wake" class="form-control" required>
+                            </div>
+                            <div class="form-col">
+                                <label for="profile-sleep">Target Sleep Time</label>
+                                <input type="time" id="profile-sleep" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary full-width">Update Preferences & Sync AI Agent</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Login/Signup Portal Screen -->
+    <div id="auth-portal" class="auth-portal">
+        <div class="auth-box glass">
+            <div class="auth-header">
+                <i class="fa-solid fa-calendar-check logo-icon large"></i>
+                <h2>AI Life Planner</h2>
+                <p>Register or log in to sync tasks and schedules with the ADK agent.</p>
+            </div>
+
+            <!-- Login View -->
+            <div id="auth-login-box">
+                <form id="form-login" class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="alex@example.com" required autocomplete="username">
+                    
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                    
+                    <button type="submit" class="btn-primary full-width">Log In</button>
+                </form>
+                <div class="auth-footer">
+                    Don't have an account? <button onclick="toggleAuthBox('signup')" class="btn-link">Sign Up</button>
+                </div>
+            </div>
+
+            <!-- Signup View -->
+            <div id="auth-signup-box" class="hidden">
+                <form id="form-signup" class="form-group">
+                    <label for="signup-name">Full Name</label>
+                    <input type="text" id="signup-name" class="form-control" placeholder="Alex Rivers" required autocomplete="name">
+
+                    <label for="signup-email">Email Address</label>
+                    <input type="email" id="signup-email" class="form-control" placeholder="alex@example.com" required autocomplete="username">
+                    
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" class="form-control" placeholder="••••••••" required autocomplete="new-password">
+                    
+                    <button type="submit" class="btn-primary full-width">Create Account</button>
+                </form>
+                <div class="auth-footer">
+                    Already have an account? <button onclick="toggleAuthBox('login')" class="btn-link">Log In</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main JavaScript App Controller -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
